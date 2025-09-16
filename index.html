@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Логопедическая бродилка</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f0f8ff; padding: 20px; }
+h2 { margin-bottom: 20px; text-align: center; }
+.board { display: flex; flex-wrap: wrap; width: 520px; margin: 0 auto 20px auto; }
+.cell { width: 100px; height: 100px; margin: 5px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; font-size: 16px; border-radius: 10px; color: #fff; text-align: center; transition: transform 0.2s; }
+.highlight { border: 4px solid red; transform: scale(1.1); }
+.controls { text-align: center; margin-bottom: 20px; }
+.card { background: #fff; padding: 15px; border-radius: 10px; width: 520px; min-height: 80px; margin: 0 auto; font-size: 16px; }
+button { padding: 8px 16px; margin: 5px; font-size: 16px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h2>Логопедическая бродилка</h2>
+<div class="board" id="board"></div>
+
+<div class="controls">
+<button id="startBtn">Начать игру</button>
+<button id="rollBtn" disabled>Бросить кубик</button>
+<span id="dice">—</span>
+</div>
+
+<div class="card">
+<strong id="cardTitle">Карточка задания</strong>
+<p id="taskBox">Попади на клетку, чтобы увидеть задание.</p>
+</div>
+
+<script>
+const TOTAL_CELLS = 20;
+const COLORS = ['#f94144','#f3722c','#f8961e','#f9844a','#f9c74f','#90be6d','#43aa8b','#4d908e','#577590','#277da1'];
+const TASKS = {
+1:{name:"Лошадка 🐴", text:"Пощёлкай языком, как копытца"},
+2:{name:"Мостик 🌉", text:"Подними язык к нёбу и держи 5 секунд"},
+3:{name:"Шарик 🎈", text:"Надуй щёки и сдуй шарик"},
+4:{name:"Карусель 🎠", text:"Чередуй «улыбку» и «трубочку»"},
+5:{name:"Ветерок 🌬", text:"Подуй, будто остужаешь горячий чай"},
+6:{name:"Мороженое 🍦", text:"Оближи верхнюю и нижнюю губу языком"},
+7:{name:"Смех 🤡", text:"Надуй щёки и поочередно сдувай"},
+8:{name:"Горки 🎢", text:"Поднимай язычок вверх и вниз"},
+9:{name:"Уточки 🦆", text:"Чередуй «у-у-у» и «и-и-и»"},
+10:{name:"Звёздочка ⭐", text:"Улыбнись и подними язык вверх"},
+11:{name:"Листик 🍃", text:"Надуй щёки и сдувай медленно"},
+12:{name:"Петушок 🐓", text:"Скажи «к-к-к» с усилием"},
+13:{name:"Пчёлка 🐝", text:"Скользи языком по верхним зубам"},
+14:{name:"Рыбка 🐟", text:"Скажи «р-р-р» чётко"},
+15:{name:"Кошка 🐱", text:"Мурлыкай «м-м-м»"},
+16:{name:"Собачка 🐶", text:"Гавкай «г-г-г»"},
+17:{name:"Слон 🐘", text:"Глубоко дыши через нос"},
+18:{name:"Облако ☁️", text:"Сделай «с-с-с» как ветер"},
+19:{name:"Лампа 💡", text:"Подними язык к нёбу и держи"},
+20:{name:"Кубик 🎲", text:"Пощёлкай языком быстро 5 раз"}
+};
+
+let position = 0;
+const board = document.getElementById('board');
+const dice = document.getElementById('dice');
+const taskBox = document.getElementById('taskBox');
+const cardTitle = document.getElementById('cardTitle');
+const rollBtn = document.getElementById('rollBtn');
+
+function createBoard() {
+    board.innerHTML = '';
+    for (let i = 1; i <= TOTAL_CELLS; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = 'cell' + i;
+        cell.textContent = TASKS[i].name;
+        cell.style.backgroundColor = COLORS[i % COLORS.length];
+        board.appendChild(cell);
+    }
+}
+
+function updateHighlight() {
+    document.querySelectorAll('.cell').forEach(c => c.classList.remove('highlight'));
+    if (position > 0 && position <= TOTAL_CELLS) {
+        document.getElementById('cell' + position).classList.add('highlight');
+    }
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+    position = 0;
+    updateHighlight();
+    rollBtn.disabled = false;
+    taskBox.textContent = "Попади на клетку, чтобы увидеть задание.";
+    cardTitle.textContent = "Карточка задания";
+    dice.textContent = '—';
+});
+
+rollBtn.addEventListener('click', () => {
+    const roll = Math.floor(Math.random() * 6) + 1;
+    dice.textContent = roll;
+    position += roll;
+    if (position > TOTAL_CELLS) position = TOTAL_CELLS;
+    updateHighlight();
+    taskBox.textContent = TASKS[position].text;
+    cardTitle.textContent = TASKS[position].name;
+});
+
+createBoard();
+</script>
+</body>
+</html>
